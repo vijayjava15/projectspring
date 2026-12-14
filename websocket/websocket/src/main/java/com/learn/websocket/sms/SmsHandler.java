@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class SmsHandler implements NotificationHandler {
 
-    @Value("${twilio.sms-from}")
+   // @Value("${twilio.sms-from}")
     private String smsFrom;
 
     public String sendSms(String to, String body) {

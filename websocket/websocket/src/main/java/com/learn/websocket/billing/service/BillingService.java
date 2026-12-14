@@ -51,6 +51,9 @@ public class BillingService {
     @Autowired
     UserRepository userRepository;
 
+
+    private static final String REMOVE = "remove";
+
     public Object addProduct(Product product) {
         StringBuilder error = new StringBuilder();
         if (StringUtils.isBlank(product.getProductName())) {
@@ -100,21 +103,36 @@ public class BillingService {
             }
 
             for (CartItem newCartItem : newCartItems) {
-                if (existingCartItemMap.containsKey(newCartItem.getProductName())) {
-                    mapCount.put(newCartItem.getProductName(),
-                            existingCartItemMap.get(newCartItem.getProductName()).getQuantity() + 1);
 
-                } else {
-                    existingCartItemMap.put(newCartItem.getProductName(), newCartItem);
-                    mapCount.put(newCartItem.getProductName(), 1l);
+                if (StringUtils.isBlank(newCartItem.getAction())) {
+
+                    if (existingCartItemMap.containsKey(newCartItem.getProductName())) {
+                        mapCount.put(newCartItem.getProductName(),
+                                existingCartItemMap.get(newCartItem.getProductName()).getQuantity() + 1);
+
+                    } else {
+                        existingCartItemMap.put(newCartItem.getProductName(), newCartItem);
+                        mapCount.put(newCartItem.getProductName(), 1l);
+                    }
+                }else {
+                    Long currentQty = mapCount.get(newCartItem.getProductName());
+                    if (currentQty>0) {
+                        currentQty = currentQty - 1;
+                    }
+                    mapCount.put(newCartItem.getProductName(), currentQty);
                 }
             }
 
             for (CartItem mappedCartItem : existingCartItemMap.values()) {
-                mappedCartItem.setQuantity(mapCount.get(mappedCartItem.getProductName()));
-                CartItem savedCartItem = cartItemRepo.save(mappedCartItem);
+                if (StringUtils.isNoneBlank(mappedCartItem.getAction()) && mappedCartItem.getQuantity()==0) {
 
-                savedCartItems.add(savedCartItem);
+                    cartItemRepo.deleteByCartId(mappedCartItem.getId());
+                }else{
+                    mappedCartItem.setQuantity(mapCount.get(mappedCartItem.getProductName()));
+                    CartItem savedCartItem = cartItemRepo.save(mappedCartItem);
+
+                    savedCartItems.add(savedCartItem);
+                }
             }
             long total = savedCartItems.stream()
                     .mapToLong(item -> item.getQuantity() * item.getPrice())

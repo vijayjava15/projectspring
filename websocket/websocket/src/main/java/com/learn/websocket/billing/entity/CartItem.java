@@ -18,6 +18,9 @@ public class CartItem extends BaseEntity {
   @JsonIgnore
   private Cart cart;
 
+  @Transient
+  private String action;
+
 
   public String getProductName() {
     return productName;
@@ -49,5 +52,13 @@ public class CartItem extends BaseEntity {
 
   public void setCart(Cart cart) {
     this.cart = cart;
+  }
+
+  public String getAction() {
+    return action;
+  }
+
+  public void setAction(String action) {
+    this.action = action;
   }
 }

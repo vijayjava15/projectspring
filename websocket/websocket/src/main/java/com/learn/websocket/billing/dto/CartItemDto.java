@@ -12,6 +12,8 @@ public class CartItemDto implements Serializable {
 
     private String userName;
 
+    private String action;
+
 
     public String getProductName() {
         return productName;
@@ -56,4 +58,11 @@ public class CartItemDto implements Serializable {
     }
 
 
+    public void setAction(String action) {
+        this.action = action;
+    }
+
+    public String getAction() {
+        return action;
+    }
 }

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class WhatsAppHandler {
 
-    @Value("${twilio.whatsapp-from}")
+   // @Value("${twilio.whatsapp-from}")
     private String whatsappFrom;
 
     public String sendWhatsApp(String to, String body) {
